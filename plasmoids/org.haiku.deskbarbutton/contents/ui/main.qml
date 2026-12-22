@@ -18,6 +18,11 @@ PlasmoidItem {
     readonly property int rowHeight: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 3
     readonly property int menuWidth: Kirigami.Units.gridUnit * 14
 
+    // While the menu is open, ask the panel to stay out: a panel set to dodge or
+    // auto-hide slides in whenever one of its widgets needs attention.
+    Plasmoid.status: rootMenu.visible ? PlasmaCore.Types.RequiresAttentionStatus
+                                                  : PlasmaCore.Types.ActiveStatus
+
     // the menu level that receives keyboard input (deepest one the user is in)
     property var keyLevel: null
 

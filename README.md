@@ -13,8 +13,9 @@ Plasma 6.8 / Qt 6.12.
     Keyboard navigation works, and Meta opens it.
   - **System tray:** one row, every entry always shown, so there's no `<` arrow row.
   - **Shelf:** a recessed box with a per-CPU and memory meter (like ProcessController),
-    a workspace map and the clock. Click the time for the date, the meter to open
-    System Monitor, or a workspace to switch to it.
+    a workspaces icon and the clock. Click the time for the date, or the meter to open
+    System Monitor. Click the workspaces icon for the next workspace, right-click for
+    the previous one, or scroll over it.
   - **Quick Launch row.**
   - **Teams (running apps):** our own widget. Each app lists its windows underneath, with
     an expander, tiny window tabs (yellow = front, grey = hidden) and speedlines for

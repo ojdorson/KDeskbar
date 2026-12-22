@@ -11,6 +11,6 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         QQC2.CheckBox { id: showClock; Kirigami.FormData.label: "Shelf:"; text: "Clock" }
         QQC2.CheckBox { id: showMeter; text: "CPU and memory meter" }
-        QQC2.CheckBox { id: showWorkspaces; text: "Workspace map (when there's more than one)" }
+        QQC2.CheckBox { id: showWorkspaces; text: "Workspaces icon (when there's more than one)" }
     }
 }

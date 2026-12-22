@@ -94,48 +94,60 @@ PlasmoidItem {
             onClicked: exec.run("plasma-systemmonitor")
         }
 
-        // workspace map: one box per workspace, the current one in Haiku blue
-        Row {
+        // workspaces: one small icon, a grid with the current workspace lit.
+        // Click = next, right-click = previous, scroll = either; wraps around.
+        Item {
             id: wsMap
             visible: Plasmoid.configuration.showWorkspaces && desktops.numberOfDesktops > 1
+            readonly property int count: desktops.numberOfDesktops
+            readonly property int cols: Math.ceil(Math.sqrt(count))
+            readonly property int rows: Math.ceil(count / cols)
+            readonly property int current: desktops.desktopIds.indexOf(desktops.currentDesktop)
             anchors.left: meter.right
-            anchors.leftMargin: meter.visible ? 7 : 6
+            anchors.leftMargin: meter.visible ? 8 : 6
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            Repeater {
-                model: desktops.desktopIds
-                delegate: Rectangle {
-                    id: ws
-                    required property var modelData
-                    required property int index
-                    readonly property bool current: modelData === desktops.currentDesktop
-                    width: 12; height: 10
-                    color: current ? "#336699" : (wsMouse.containsMouse ? "#a9bfbf" : "#8aa0a0")
-                    border.color: "#333333"
-                    border.width: 1
-                    MouseArea {
-                        id: wsMouse
-                        anchors.fill: parent
-                        anchors.margins: -1
-                        hoverEnabled: true
-                        onClicked: root.switchDesktop(ws.index + 1)
+            width: cols * 7 + 3
+            height: rows * 5 + 3
+            Rectangle {
+                anchors.fill: parent
+                color: wsMouse.containsMouse ? "#9fb6b6" : "#8aa0a0"
+                border.color: "#333333"
+                border.width: 1
+            }
+            Grid {
+                x: 2; y: 2
+                columns: wsMap.cols
+                spacing: 1
+                Repeater {
+                    model: wsMap.count
+                    delegate: Rectangle {
+                        required property int index
+                        width: 6; height: 4
+                        color: index === wsMap.current ? "#336699" : "transparent"
                     }
                 }
             }
-        }
-        // scroll over the map to step through workspaces
-        WheelHandler {
-            target: null
-            enabled: wsMap.visible
-            onWheel: (event) => {
-                const ids = desktops.desktopIds;
-                let i = ids.indexOf(desktops.currentDesktop);
-                i = (i + (event.angleDelta.y < 0 ? 1 : -1) + ids.length) % ids.length;
-                root.switchDesktop(i + 1);
+            function step(dir) {
+                const n = wsMap.count;
+                if (n < 2) return;
+                root.switchDesktop(((wsMap.current + dir) % n + n) % n + 1);
+            }
+            MouseArea {
+                id: wsMouse
+                anchors.fill: parent
+                anchors.margins: -3
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (mouse) => wsMap.step(mouse.button === Qt.RightButton ? -1 : 1)
+                onWheel: (wheel) => wsMap.step(wheel.angleDelta.y < 0 ? 1 : -1)
+            }
+            PlasmaCore.ToolTipArea {
+                anchors.fill: parent
+                mainText: desktops.desktopNames[wsMap.current] || ("Workspace " + (wsMap.current + 1))
+                subText: "Click for next, right-click for previous"
             }
         }
 
-        // clock on the right; click toggles time / date like Haiku
         Text {
             id: clock
             visible: Plasmoid.configuration.showClock

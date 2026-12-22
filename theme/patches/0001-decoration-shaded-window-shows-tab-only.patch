@@ -1,0 +1,20 @@
+diff --git a/decoration/src/haikudecoration.cpp b/decoration/src/haikudecoration.cpp
+index b11623f..4cb2e9e 100644
+--- a/decoration/src/haikudecoration.cpp
++++ b/decoration/src/haikudecoration.cpp
+@@ -174,12 +174,13 @@ void Decoration::updateLayout()
+         return;
+     const auto w = window();
+     const bool maximized = w->isMaximized();
+-    const qreal B = maximized ? 0 : borderWidth();
++    // Shaded windows collapse to just the floating tab (no frame strip below it).
++    const qreal B = (maximized || w->isShaded()) ? 0 : borderWidth();
+     const qreal T = tabHeight();
+     const qreal bs = buttonSize();
+ 
+     setBorders(QMarginsF(B, T + B, B, B));
+-    const qreal extra = maximized ? 0 : qMax<qreal>(0, 4 - B);
++    const qreal extra = (maximized || w->isShaded()) ? 0 : qMax<qreal>(0, 4 - B);
+     setResizeOnlyBorders(QMarginsF(extra, 0, extra, extra));
+ 
+     for (auto *b : m_leftButtons->buttons())

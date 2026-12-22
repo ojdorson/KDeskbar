@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.haiku.deskbarbutton",
+        "Name": "Haiku Deskbar Button",
+        "Description": "Full-width Haiku-style menu button that opens the application menu",
+        "Icon": "start-here",
+        "License": "MIT",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

@@ -37,7 +37,7 @@ sudo dnf install cmake gcc-c++ extra-cmake-modules kdecoration-devel \
 | `theme/install-theme-data.sh` | Installs the colours, Plasma style, icons, cursors and global theme for this user, and applies them. |
 | `icons/install-icons.sh` | Draws the Haiku tray icons into the Haiku icon theme. |
 | `deskbar/install-widgets.sh` | Installs the two widgets and regenerates the FEDORA logo. |
-| `system/apply-settings.sh` | Sets the title-bar buttons and double-click action, and turns off the Video Bridge and KDE Connect at login. |
+| `system/apply-settings.sh` | Sets the title-bar buttons and double-click action, turns off the Video Bridge and KDE Connect at login, and on AC power blanks the screen instead of sleeping. |
 | `deskbar/apply-deskbar.sh` | Creates the Deskbar panel and applies its tray settings. |
 | `system/install-mousetiler.sh` | Installs or upgrades Mouse Tiler. This isn't part of `install.sh`. |
 

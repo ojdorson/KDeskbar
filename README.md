@@ -8,12 +8,20 @@ Plasma 6.8 / Qt 6.12.
   pinned to `246fcf9`, plus one small patch.
 - **Deskbar:** a compact panel in the top-right corner. From the top down:
   - **FEDORA leaf menu:** a full-width button with a Haiku-style wordmark. It opens a cascading
-    menu to the left of the Deskbar, with About This System, Find…, recent items,
-    app categories and Power / Session. Keyboard navigation works, and Meta opens it.
+    menu to the left of the Deskbar: a search field (Plasma's KRunner search; just start
+    typing), About This System, recent items, app categories and Power / Session.
+    Keyboard navigation works, and Meta opens it.
   - **System tray:** one row, every entry always shown, so there's no `<` arrow row.
-  - **Shelf:** a recessed box with a per-CPU and memory meter (like ProcessController)
-    and the clock. Click the time for the date, or the meter to open System Monitor.
-  - **Quick Launch row and window list:** apps are grouped, as in Haiku.
+  - **Shelf:** a recessed box with a per-CPU and memory meter (like ProcessController),
+    a workspace map and the clock. Click the time for the date, the meter to open
+    System Monitor, or a workspace to switch to it.
+  - **Quick Launch row.**
+  - **Teams (running apps):** our own widget. Each app lists its windows underneath, with
+    an expander, tiny window tabs (yellow = front, grey = hidden) and speedlines for
+    windows on other workspaces. One click brings forward a single-window app; an app
+    with several windows opens Haiku's window menu; middle-click starts a new copy;
+    right-click for more; drop a file on an app to open it there. It can also show apps
+    as a row of small icons.
   - **Visibility:** *Dodge windows*, so it reserves no screen space.
 - **Tray icons:** Haiku-style volume, notifications, clipboard, Bluetooth, brightness and
   night light, Wi-Fi and battery, with every state each icon has.
@@ -37,7 +45,7 @@ sudo dnf install cmake gcc-c++ extra-cmake-modules kdecoration-devel \
 | `theme/install-theme-data.sh` | Installs the colours, Plasma style, icons, cursors and global theme for this user, and applies them. |
 | `icons/install-icons.sh` | Draws the Haiku tray icons into the Haiku icon theme. |
 | `deskbar/install-widgets.sh` | Installs the two widgets and regenerates the FEDORA logo. |
-| `system/apply-settings.sh` | Sets the title-bar buttons and double-click action, turns off the Video Bridge and KDE Connect at login, and on AC power blanks the screen instead of sleeping. |
+| `system/apply-settings.sh` | Creates four workspaces, sets the title-bar buttons and double-click action, turns off the Video Bridge and KDE Connect at login, and on AC power blanks the screen instead of sleeping. |
 | `deskbar/apply-deskbar.sh` | Creates the Deskbar panel and applies its tray settings. |
 | `system/install-mousetiler.sh` | Installs or upgrades Mouse Tiler. This isn't part of `install.sh`. |
 
@@ -55,7 +63,8 @@ system upgrade. Run a full `sudo dnf upgrade --refresh` afterwards.
 ```
 art/        mklogo.py builds the FEDORA button from the leaves in haiku-logo-white.svg
 icons/      mkvol.py and mktray.py: tray icon generators
-plasmoids/  org.haiku.deskbarbutton (button and menu), org.haiku.deskbarshelf (shelf)
+plasmoids/  org.haiku.deskbarbutton (button and menu), org.haiku.deskbarshelf (shelf),
+            org.haiku.deskbarteams (running apps and windows)
 deskbar/    panel layout script and tray settings
 theme/      pinned upstream build and patches
 system/     KWin settings, autostart overrides, Mouse Tiler installer

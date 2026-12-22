@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.workspace.dbus as DBus
+import org.kde.milou as Milou
 
 PlasmoidItem {
     id: root
@@ -29,11 +30,38 @@ PlasmoidItem {
         showSeparators: true
         appletInterface: root
         showAllApps: false
-        showRecentApps: true
-        showRecentDocs: true
-        showRecentFolders: true
+        showRecentApps: Plasmoid.configuration.showRecent
+        showRecentDocs: Plasmoid.configuration.showRecent
+        showRecentFolders: Plasmoid.configuration.showRecent
         showPowerSession: true
         Component.onCompleted: refresh()
+    }
+
+    // ---- search (Plasma's KRunner search, as used by the Application Launcher)
+    readonly property bool searchEnabled: Plasmoid.configuration.showSearch
+    property string query: ""
+    readonly property bool searching: searchEnabled && query.length > 0
+    Milou.ResultsModel {
+        id: results
+        queryString: root.searching ? root.query : ""
+        limit: 14
+    }
+    // after new results arrive, keep the first result selected so Enter runs it
+    Timer {
+        id: selectFirst
+        interval: 120
+        onTriggered: {
+            if (!root.searching || !rootMenu.visible) return;
+            const rs = rootMenu.selectableRows();
+            if (rs.length && rs.indexOf(rootMenu.activeRow) < 0) rootMenu.select(rs[0]);
+        }
+    }
+    onQueryChanged: { rootMenu.activeRow = null; selectFirst.restart(); }
+    Connections {
+        target: results
+        function onModelReset() { selectFirst.restart(); }
+        function onRowsInserted() { selectFirst.restart(); }
+        function onRowsRemoved() { selectFirst.restart(); }
     }
 
     P5Support.DataSource {
@@ -48,6 +76,8 @@ PlasmoidItem {
         rootMenu.closeChild();
         rootMenu.visible = false;
         root.keyLevel = null;
+        root.query = "";
+        if (searchField) searchField.text = "";
     }
 
     function toggleMenu() {
@@ -59,7 +89,9 @@ PlasmoidItem {
             rootMenu.visible = true;
             root.keyLevel = rootMenu;
             rootMenu.requestActivate();
-            rootMenu.focusCatcher.forceActiveFocus();
+            if (root.searchEnabled) searchField.forceActiveFocus();
+            else rootMenu.focusCatcher.forceActiveFocus();
+            selectFirst.restart();
         }
     }
 
@@ -71,10 +103,12 @@ PlasmoidItem {
         else if (k === Qt.Key_Up) { lvl.step(-1); }
         else if (k === Qt.Key_Home) { lvl.select(lvl.selectableRows()[0]); }
         else if (k === Qt.Key_End) { const rs = lvl.selectableRows(); lvl.select(rs[rs.length - 1]); }
+        else if ((k === Qt.Key_Left || k === Qt.Key_Right) && root.searching && lvl === rootMenu) { return; }
         else if (k === Qt.Key_Left) {
             if (lvl.activeRow && lvl.activeRow.hasChildren) lvl.activeRow.enterSubmenu();
         }
         else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) {
+            if (!lvl.activeRow && root.searching && lvl === rootMenu) lvl.step(1);
             if (lvl.activeRow) {
                 if (lvl.activeRow.hasChildren) lvl.activeRow.enterSubmenu();
                 else lvl.activeRow.clicked();
@@ -90,7 +124,12 @@ PlasmoidItem {
             }
         }
         else if (event.text.length === 1 && event.text.trim().length === 1) {
-            lvl.jumpToLetter(event.text);
+            if (root.searchEnabled && lvl === rootMenu) {
+                searchField.forceActiveFocus();
+                searchField.insert(searchField.cursorPosition, event.text);
+            } else {
+                lvl.jumpToLetter(event.text);
+            }
         }
         else { return; }
         event.accepted = true;
@@ -111,6 +150,7 @@ PlasmoidItem {
         property bool bold: false
         property bool hasChildren: false
         property bool separator: false
+        property string detail: ""
         readonly property bool isMenuRow: true
         readonly property bool highlighted: menu !== null && menu.activeRow === row
         signal clicked()
@@ -157,6 +197,14 @@ PlasmoidItem {
                 font.bold: row.bold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+            }
+            PlasmaComponents.Label {
+                visible: row.detail.length > 0
+                text: row.detail
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
+                elide: Text.ElideRight
+                Layout.maximumWidth: root.menuWidth * 0.38
             }
             Kirigami.Icon {
                 visible: row.hasChildren
@@ -218,7 +266,11 @@ PlasmoidItem {
                 if (it && it.isMenuRow && !it.separator && it.visible) out.push(it);
             } };
             take(header.children);
-            take(col.children);
+            for (let i = 0; i < col.children.length; ++i) {
+                const c = col.children[i];
+                if (c && c.isMenuRow) take([c]);
+                else if (c && c.visible && c.children) take(c.children);   // a search-result group
+            }
             return out;
         }
         function select(r) {
@@ -267,6 +319,7 @@ PlasmoidItem {
                         id: r
                         required property int index
                         required property var model
+                        visible: !(dlg.isRoot && root.searching)
                         menu: dlg
                         modelIndex: index
                         label: model.display || ""
@@ -279,6 +332,47 @@ PlasmoidItem {
                         }
                     }
                 }
+                // search results, grouped under small category headings
+                Repeater {
+                    id: resultsRep
+                    model: dlg.isRoot ? results : null
+                    delegate: Column {
+                        id: hit
+                        required property int index
+                        required property var model
+                        readonly property string cat: model.category || ""
+                        // items are created in order, so the previous one already exists
+                        readonly property bool firstOfCat: {
+                            const prev = index > 0 ? resultsRep.itemAt(index - 1) : null;
+                            return !prev || prev.cat !== cat;
+                        }
+                        visible: root.searching
+                        width: root.menuWidth
+                        PlasmaComponents.Label {
+                            visible: hit.firstOfCat
+                            text: hit.cat.toUpperCase()
+                            font.pixelSize: Kirigami.Theme.smallFont.pixelSize * 0.9
+                            font.letterSpacing: 1
+                            opacity: 0.65
+                            leftPadding: Kirigami.Units.smallSpacing * 2
+                            topPadding: Kirigami.Units.smallSpacing
+                            height: implicitHeight + Kirigami.Units.smallSpacing
+                        }
+                        MenuRow {
+                            menu: dlg
+                            label: hit.model.display || ""
+                            detail: hit.model.subtext || ""
+                            iconSource: hit.model.decoration
+                            onClicked: { results.run(results.index(hit.index, 0)); root.closeAll(); }
+                        }
+                    }
+                }
+                PlasmaComponents.Label {
+                    visible: dlg.isRoot && root.searching && resultsRep.count === 0 && !results.querying
+                    text: "No matches"
+                    opacity: 0.7
+                    padding: Kirigami.Units.smallSpacing * 2
+                }
             }
         }
     }
@@ -289,13 +383,35 @@ PlasmoidItem {
         id: rootMenu
         isRoot: true
         srcModel: rootModel
+        Item {
+            visible: root.searchEnabled
+            width: root.menuWidth
+            height: searchField.implicitHeight + Kirigami.Units.smallSpacing * 3
+            PlasmaComponents.TextField {
+                id: searchField
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.smallSpacing * 1.5
+                placeholderText: "Search apps, files, settings\u2026"
+                onTextChanged: root.query = text.trim()
+                Keys.onPressed: (event) => {
+                    const k = event.key;
+                    if (k === Qt.Key_Up || k === Qt.Key_Down || k === Qt.Key_Return || k === Qt.Key_Enter
+                            || k === Qt.Key_Escape || ((k === Qt.Key_Left || k === Qt.Key_Right) && text.length === 0)) {
+                        if (k === Qt.Key_Escape && text.length > 0) { text = ""; event.accepted = true; return; }
+                        root.handleKey(event);
+                    }
+                }
+            }
+        }
         MenuRow {
             menu: rootMenu
+            visible: !root.searching
             label: "About This System"; iconSource: "help-about"; bold: true
             onClicked: { root.closeAll(); exec.run("kinfocenter"); }
         }
         MenuRow {
             menu: rootMenu
+            visible: !root.searchEnabled
             label: "Find\u2026"; iconSource: "search"
             onClicked: {
                 root.closeAll();
@@ -303,7 +419,7 @@ PlasmoidItem {
                                             iface: "org.kde.krunner.App", member: "display", arguments: [] });
             }
         }
-        MenuRow { menu: rootMenu; separator: true }
+        MenuRow { menu: rootMenu; separator: true; visible: !root.searching }
     }
 
     // ---- the FEDORA button ------------------------------------------------

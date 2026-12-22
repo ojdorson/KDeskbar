@@ -30,13 +30,11 @@ ql.writeConfig("maxSectionCount", "6");
 ql.writeConfig("showLauncherNames", "false");
 ql.writeConfig("enablePopup", "false");
 
-var tasks = panel.addWidget("org.kde.plasma.taskmanager");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", "");
-tasks.writeConfig("showOnlyCurrentDesktop", "false");
-tasks.writeConfig("groupingStrategy", "1");          // group windows by app, like Haiku
-tasks.writeConfig("groupPopups", "false");           // expand groups in place
-tasks.writeConfig("onlyGroupWhenFull", "false");
-tasks.writeConfig("maxStripes", "1");
+// running apps and their windows (Haiku "teams"); style 0 = list, 1 = icons, 2 = tabs (Tab Rail)
+var teams = panel.addWidget("org.haiku.deskbarteams");
+teams.currentConfigGroup = ["General"];
+teams.writeConfig("style", "0");
+teams.writeConfig("showWindows", "true");
+teams.writeConfig("oneClick", "true");
 
 print("panel=" + panel.id + " tray=" + tray.id);

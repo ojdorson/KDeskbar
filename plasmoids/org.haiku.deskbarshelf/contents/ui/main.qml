@@ -4,6 +4,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.ksysguard.sensors as Sensors
+import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
     id: root
@@ -17,6 +18,12 @@ PlasmoidItem {
 
     Sensors.Sensor { id: cpuCount; sensorId: "cpu/all/coreCount" }
     Sensors.Sensor { id: mem; sensorId: "memory/physical/usedPercent"; updateRateLimit: 1000 }
+
+    TaskManager.VirtualDesktopInfo { id: desktops }
+
+    function switchDesktop(n) {   // n is 1-based, as KWin counts
+        exec.run("dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop int32:" + n);
+    }
 
     P5Support.DataSource {
         id: exec
@@ -44,6 +51,8 @@ PlasmoidItem {
         // ProcessController-style meter: one bar per CPU, then memory
         Row {
             id: meter
+            visible: Plasmoid.configuration.showMeter
+            width: visible ? implicitWidth : 0
             anchors.left: parent.left
             anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
@@ -80,13 +89,56 @@ PlasmoidItem {
         }
         MouseArea {
             anchors.fill: meter
+            enabled: meter.visible
             cursorShape: Qt.PointingHandCursor
             onClicked: exec.run("plasma-systemmonitor")
+        }
+
+        // workspace map: one box per workspace, the current one in Haiku blue
+        Row {
+            id: wsMap
+            visible: Plasmoid.configuration.showWorkspaces && desktops.numberOfDesktops > 1
+            anchors.left: meter.right
+            anchors.leftMargin: meter.visible ? 7 : 6
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Repeater {
+                model: desktops.desktopIds
+                delegate: Rectangle {
+                    id: ws
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: modelData === desktops.currentDesktop
+                    width: 12; height: 10
+                    color: current ? "#336699" : (wsMouse.containsMouse ? "#a9bfbf" : "#8aa0a0")
+                    border.color: "#333333"
+                    border.width: 1
+                    MouseArea {
+                        id: wsMouse
+                        anchors.fill: parent
+                        anchors.margins: -1
+                        hoverEnabled: true
+                        onClicked: root.switchDesktop(ws.index + 1)
+                    }
+                }
+            }
+        }
+        // scroll over the map to step through workspaces
+        WheelHandler {
+            target: null
+            enabled: wsMap.visible
+            onWheel: (event) => {
+                const ids = desktops.desktopIds;
+                let i = ids.indexOf(desktops.currentDesktop);
+                i = (i + (event.angleDelta.y < 0 ? 1 : -1) + ids.length) % ids.length;
+                root.switchDesktop(i + 1);
+            }
         }
 
         // clock on the right; click toggles time / date like Haiku
         Text {
             id: clock
+            visible: Plasmoid.configuration.showClock
             anchors.right: parent.right
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter

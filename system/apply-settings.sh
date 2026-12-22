@@ -13,6 +13,13 @@ kw --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight IA
 # Double-clicking the tab minimises (window shading was removed in KWin 6.8)
 kw --file kwinrc --group Windows --key TitlebarDoubleClickCommand Minimize
 dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure || true
+# Four workspaces, as on BeOS (the Deskbar shelf shows a map of them)
+have=$(dbus-send --session --print-reply=literal --dest=org.kde.KWin /VirtualDesktopManager \
+       org.freedesktop.DBus.Properties.Get string:org.kde.KWin.VirtualDesktopManager string:count 2>/dev/null | awk '{print $NF}')
+for ((n=${have:-4}; n<4; n++)); do
+    dbus-send --session --type=method_call --dest=org.kde.KWin /VirtualDesktopManager \
+        org.kde.KWin.VirtualDesktopManager.createDesktop uint32:$n string:"Workspace $((n+1))"
+done
 # Don't start XWayland Video Bridge or KDE Connect at login (not used here)
 mkdir -p "$HOME/.config/autostart"
 cp -f "$HERE"/autostart/*.desktop "$HOME/.config/autostart/"

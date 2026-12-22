@@ -20,7 +20,8 @@ PlasmoidItem {
 
     // While the menu is open, ask the panel to stay out: a panel set to dodge or
     // auto-hide slides in whenever one of its widgets needs attention.
-    Plasmoid.status: rootMenu.visible ? PlasmaCore.Types.RequiresAttentionStatus
+    property bool holdPanel: false
+    Plasmoid.status: (rootMenu.visible || holdPanel) ? PlasmaCore.Types.RequiresAttentionStatus
                                                   : PlasmaCore.Types.ActiveStatus
 
     // the menu level that receives keyboard input (deepest one the user is in)
@@ -85,9 +86,19 @@ PlasmoidItem {
         if (searchField) searchField.text = "";
     }
 
-    function toggleMenu() {
+    // a short beat so the Deskbar slides out first and the menu follows it
+    Timer {
+        id: openAfterPanel
+        interval: 160
+        onTriggered: { if (!rootMenu.visible) root.toggleMenu(false); root.holdPanel = false; }
+    }
+
+    function toggleMenu(waitForPanel) {
         if (rootMenu.visible) {
             closeAll();
+        } else if (waitForPanel) {
+            root.holdPanel = true;
+            openAfterPanel.restart();
         } else {
             rootMenu.visualParent = root.fullRepresentationItem;
             rootMenu.activeRow = null;
@@ -142,7 +153,7 @@ PlasmoidItem {
 
     Connections {
         target: Plasmoid
-        function onActivated() { root.toggleMenu(); }
+        function onActivated() { root.toggleMenu(true); }
     }
 
     // ---- one row of a menu ------------------------------------------------
@@ -250,6 +261,7 @@ PlasmoidItem {
         visible: false
         location: PlasmaCore.Types.RightEdge      // place it to the left of visualParent
         type: PlasmaCore.Dialog.PopupMenu
+        backgroundHints: PlasmaCore.Dialog.NoBackground
         flags: isRoot ? Qt.WindowStaysOnTopHint : (Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
         hideOnWindowDeactivate: isRoot
 
@@ -303,19 +315,37 @@ PlasmoidItem {
 
         mainItem: Item {
             id: catcher
-            width: root.menuWidth
-            height: col.implicitHeight
-            implicitWidth: root.menuWidth
-            implicitHeight: col.implicitHeight
-            Layout.minimumWidth: root.menuWidth
-            Layout.minimumHeight: col.implicitHeight
-            Layout.maximumHeight: col.implicitHeight
-            Layout.preferredHeight: col.implicitHeight
+            // frame = 1 px border round the rows; a hard shadow below/right;
+            // a transparent gap on the right keeps it visibly apart from the Deskbar
+            readonly property int gap: 6
+            readonly property int shadow: 3
+            readonly property int frameH: col.implicitHeight + 2
+            width: root.menuWidth + 2 + gap
+            height: frameH + shadow
+            implicitWidth: width
+            implicitHeight: height
+            Layout.minimumWidth: width
+            Layout.minimumHeight: height
+            Layout.maximumHeight: height
+            Layout.preferredHeight: height
             // focus is given explicitly when the menu opens
             Keys.onPressed: (event) => root.handleKey(event)
 
+            Rectangle {   // shadow
+                x: catcher.shadow; y: catcher.shadow
+                width: root.menuWidth + 2; height: catcher.frameH
+                color: "#000000"; opacity: 0.28
+            }
+            Rectangle {   // the menu itself
+                width: root.menuWidth + 2; height: catcher.frameH
+                color: "#e2e2e2"
+                border.color: "#5e5e5e"
+                border.width: 1
+            }
+
             Column {
                 id: col
+                x: 1; y: 1
                 width: root.menuWidth
                 Column { id: header; width: parent.width }
                 Repeater {
@@ -453,7 +483,7 @@ PlasmoidItem {
         MouseArea {
             id: mouse
             anchors.fill: parent
-            onClicked: root.toggleMenu()
+            onClicked: root.toggleMenu(false)
         }
     }
 }

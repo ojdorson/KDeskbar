@@ -315,25 +315,25 @@ PlasmoidItem {
 
         mainItem: Item {
             id: catcher
-            // frame = 1 px border round the rows; a hard shadow below/right;
-            // a transparent gap on the right keeps it visibly apart from the Deskbar
-            readonly property int gap: 6
+            // frame = 1 px dark border round the rows, flush against the Deskbar so the
+            // menu comes out of the button; a hard shadow along the bottom only.
+            // Sizes come from the rows, never from the window's current size.
             readonly property int shadow: 3
             readonly property int frameH: col.implicitHeight + 2
-            width: root.menuWidth + 2 + gap
-            height: frameH + shadow
-            implicitWidth: width
-            implicitHeight: height
-            Layout.minimumWidth: width
-            Layout.minimumHeight: height
-            Layout.maximumHeight: height
-            Layout.preferredHeight: height
+            width: root.menuWidth + 2
+            height: col.implicitHeight + 2 + shadow
+            implicitWidth: root.menuWidth + 2
+            implicitHeight: col.implicitHeight + 2 + shadow
+            Layout.minimumWidth: root.menuWidth + 2
+            Layout.minimumHeight: col.implicitHeight + 2 + shadow
+            Layout.maximumHeight: col.implicitHeight + 2 + shadow
+            Layout.preferredHeight: col.implicitHeight + 2 + shadow
             // focus is given explicitly when the menu opens
             Keys.onPressed: (event) => root.handleKey(event)
 
-            Rectangle {   // shadow
-                x: catcher.shadow; y: catcher.shadow
-                width: root.menuWidth + 2; height: catcher.frameH
+            Rectangle {   // shadow, bottom edge only (the right edge meets the Deskbar)
+                x: catcher.shadow; y: catcher.frameH
+                width: root.menuWidth + 2 - catcher.shadow; height: catcher.shadow
                 color: "#000000"; opacity: 0.28
             }
             Rectangle {   // the menu itself

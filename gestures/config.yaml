@@ -1,0 +1,57 @@
+# InputActions (standalone): macOS-style trackpad gestures for KDeskbar.
+# Installed to ~/.config/inputactions/config.yaml by kdeskbar-setup (@KDESKBAR@: where KDeskbar lives).
+# Plasma's own gestures use four fingers; these use three, and four for the pinches.
+# Each fires once, when you lift your fingers, and only after the fingers have travelled
+# `threshold` (the swipe's own units, roughly pixels of finger travel); a short or wandering
+# swipe does nothing. Raise it if swipes still fire too easily.
+touchpad:
+  gestures:
+    # three fingers up: Mission Control (again, or down, to leave it)
+    - type: swipe
+      fingers: 3
+      direction: up
+      threshold: 90     # shorter than left/right: up and down have less room
+      actions:
+        - on: end
+          command: @KDESKBAR@/kdeskbar-ctl mission
+
+    # three fingers down: App Exposé, the active app's windows
+    - type: swipe
+      fingers: 3
+      direction: down
+      threshold: 90     # shorter than left/right: up and down have less room
+      actions:
+        - on: end
+          command: @KDESKBAR@/kdeskbar-ctl expose
+
+    # three fingers left or right: the next workspace, as on macOS
+    - type: swipe
+      fingers: 3
+      direction: left
+      threshold: 160
+      actions:
+        - on: end
+          plasma_shortcut: kwin,Switch One Desktop to the Right
+    - type: swipe
+      fingers: 3
+      direction: right
+      threshold: 160
+      actions:
+        - on: end
+          plasma_shortcut: kwin,Switch One Desktop to the Left
+
+    # pinch thumb and three fingers together: Launchpad (the leaf menu)
+    - type: pinch
+      fingers: 4
+      direction: in
+      actions:
+        - on: end
+          command: @KDESKBAR@/kdeskbar-ctl launchpad
+
+    # spread them: show the desktop
+    - type: pinch
+      fingers: 4
+      direction: out
+      actions:
+        - on: end
+          plasma_shortcut: kwin,Show Desktop

@@ -1,0 +1,43 @@
+# KDeskbar for Arch Linux (AUR). Build: see packaging/README.md.
+pkgname=kdeskbar
+pkgver=1.0
+pkgrel=1
+_themecommit=246fcf9dac64d7e29922d8ab376736147f2483c3
+pkgdesc="Haiku-style desktop for KDE Plasma 6, with a Tab Rail, Dock and Mission Control"
+arch=('x86_64' 'aarch64')
+url="https://github.com/ojdorson/KDeskbar"
+license=('MIT')
+depends=('plasma-workspace' 'kwin' 'layer-shell-qt' 'kpipewire' 'plasma5support' 'plasma-pa' 'milou'
+         'kitemmodels' 'kcmutils' 'kconfig' 'kde-cli-tools' 'qt6-declarative' 'qt6-base' 'kdecoration'
+         'kcoreaddons' 'python' 'systemd' 'gcc-libs' 'glibc')
+makedepends=('cmake' 'extra-cmake-modules')
+optdepends=('python-gobject: download and copy progress on the Tab Rail tabs'
+            'inputactions-kwin: macOS-style trackpad gestures')
+conflicts=('haiku-plasma-theme-plugins')
+source=("KDeskbar-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "haiku-plasma-theme-${_themecommit:0:7}.tar.gz::https://github.com/geraldgreiling/haiku-plasma-theme/archive/$_themecommit.tar.gz")
+sha256sums=('SKIP'
+            'SKIP')
+
+prepare() {
+    cd "KDeskbar-$pkgver"
+    rm -rf theme-src
+    cp -a "$srcdir/haiku-plasma-theme-$_themecommit" theme-src
+    for p in theme/patches/*.patch; do patch -d theme-src -p1 < "$p"; done
+}
+
+build() {
+    cd "KDeskbar-$pkgver"
+    cmake -S theme-src/decoration -B theme-src/build/deco -DCMAKE_BUILD_TYPE=None
+    cmake --build theme-src/build/deco
+    cmake -S theme-src/style -B theme-src/build/style -DCMAKE_BUILD_TYPE=None
+    cmake --build theme-src/build/style
+}
+
+package() {
+    cd "KDeskbar-$pkgver"
+    scripts/install-files.sh --prefix /usr --destdir "$pkgdir" --theme-src theme-src --plugin-dir /usr/lib/qt6/plugins
+    install -Dm644 LICENSE NOTICE.md -t "$pkgdir/usr/share/licenses/$pkgname/"
+    install -Dm644 theme-src/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.haiku-plasma-theme"
+    install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

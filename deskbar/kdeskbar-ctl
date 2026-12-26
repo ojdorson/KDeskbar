@@ -1,0 +1,22 @@
+#!/bin/sh
+# kdeskbar-ctl mission | expose | launchpad
+# What the trackpad gestures (and any shortcut you bind) call. Mission Control and App Exposé
+# are drawn by the Tab Rail; without a Tab Rail (Modern or Classic Deskbar) KWin's own
+# Overview and Present Windows stand in. Launchpad opens the leaf menu.
+what="$1"
+stamp=$(date +%s%N)
+call() { busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" 2>/dev/null; }
+kwin() { busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1"; }
+case "$what" in
+    mission|expose)
+        out=$(call "var n = 0; panels().forEach(function (p) { p.widgets('io.github.ojdorson.kdeskbar.tabrail').forEach(function (w) {
+            w.currentConfigGroup = ['General'];
+            if (String(w.readConfig('dockMode')) !== 'true') { w.writeConfig('request', '$what,$stamp'); n++; } }); }); print(n);")
+        case "$out" in
+            *'"0"'*|'') [ "$what" = mission ] && kwin Overview || kwin ExposeClassCurrentDesktop ;;
+        esac ;;
+    launchpad)
+        call "panels().forEach(function (p) { p.widgets('io.github.ojdorson.kdeskbar.button').forEach(function (w) {
+            w.currentConfigGroup = ['General']; w.writeConfig('openRequest', '-1,-1,$stamp,menu'); }); });" >/dev/null ;;
+    *) echo "usage: $0 mission | expose | launchpad" >&2; exit 2 ;;
+esac

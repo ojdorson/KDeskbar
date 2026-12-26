@@ -1,0 +1,26 @@
+#!/bin/sh
+# kdeskbar-wallpaper: print the desktop picture's file, for Mission Control and the Workspaces row.
+# Plasma's rules: the picture set on the desktop; else the look-and-feel's default; else "Next".
+# For a wallpaper package: its dark images if the color scheme is dark, and the landscape image
+# closest to (and at least) the screen's 1920x1080, or its largest.
+f=$(grep -m1 '^Image=' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | cut -d= -f2-)
+if [ -z "$f" ]; then
+    laf=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+    for d in "$HOME/.local/share/plasma/look-and-feel/$laf" "/usr/share/plasma/look-and-feel/$laf"; do
+        [ -f "$d/contents/defaults" ] || continue
+        f=$(kreadconfig6 --file "$d/contents/defaults" --group Wallpaper --key Image); break
+    done
+fi
+f=${f#file://}
+[ -z "$f" ] && f=Next
+case "$f" in /*) ;; *) f=/usr/share/wallpapers/$f ;; esac
+if [ -d "$f" ]; then
+    d="$f/contents/images"
+    bg=$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)
+    dark=$(echo "$bg" | awk -F, '{ print ($1 * 0.3 + $2 * 0.59 + $3 * 0.11 < 128) ? 1 : 0 }')
+    [ "$dark" = 1 ] && [ -d "$f/contents/images_dark" ] && d="$f/contents/images_dark"
+    pick=$(ls "$d" 2>/dev/null | awk -F'[x.]' '$1 >= $2 { print $1 * $2, $0 }' | sort -n |
+           awk '$1 >= 1920 * 1080 { print $2; found = 1; exit } { last = $2 } END { if (!found) print last }')
+    f="$d/$pick"
+fi
+echo "$f"

@@ -1,0 +1,73 @@
+#!/usr/bin/python3 -I
+"""kdeskbar-logo: the distribution's logo, for the Deskbar's button and the Dock.
+Prints JSON: {"icon": <icon name from os-release LOGO>, "name": <NAME>, "wide": <file or "">}
+"wide" is a wordmark (a logo with the name beside it, at least twice as wide as tall, drawn
+for a light background) when the distribution ships one; the button is round otherwise."""
+import glob, json, os, re, struct
+
+def os_release():
+    for p in ("/etc/os-release", "/usr/lib/os-release"):
+        try:
+            out = {}
+            for line in open(p):
+                m = re.match(r'^([A-Z_]+)=(.*)$', line.strip())
+                if m:
+                    out[m.group(1)] = m.group(2).strip().strip('"\'')
+            return out
+        except OSError:
+            pass
+    return {}
+
+def size(path):
+    """(width, height) of an SVG or PNG, or None"""
+    try:
+        if path.endswith(".png"):
+            with open(path, "rb") as f:
+                head = f.read(24)
+            if head[:8] == b"\x89PNG\r\n\x1a\n":
+                return struct.unpack(">II", head[16:24])
+        elif path.endswith(".svg"):
+            text = open(path, errors="replace").read(4000)
+            tag = re.search(r"<svg\b[^>]*>", text, re.S)
+            if not tag:
+                return None
+            tag = tag.group(0)
+            vb = re.search(r'viewBox\s*=\s*"([^"]+)"', tag)
+            if vb:
+                v = [float(x) for x in re.split(r"[\s,]+", vb.group(1).strip())]
+                if len(v) == 4 and v[2] > 0 and v[3] > 0:
+                    return v[2], v[3]
+            w = re.search(r'\bwidth\s*=\s*"([\d.]+)', tag)
+            h = re.search(r'\bheight\s*=\s*"([\d.]+)', tag)
+            if w and h:
+                return float(w.group(1)), float(h.group(1))
+    except (OSError, ValueError, struct.error):
+        pass
+    return None
+
+def wide_logo(osr):
+    keys = {k for k in (osr.get("ID"), osr.get("LOGO")) if k}
+    keys |= {k.replace("-logo-icon", "").replace("-logo", "") for k in list(keys)}
+    found = []
+    for d in ("/usr/share/pixmaps", "/usr/share/pixmaps/distribution-logos",
+              "/usr/share/icons/hicolor/scalable/apps", "/usr/share/icons/hicolor/scalable/places"):
+        for path in glob.glob(os.path.join(d, "*")):
+            base = os.path.basename(path).lower()
+            if not base.endswith((".svg", ".png")) or not any(k.lower() in base for k in keys):
+                continue
+            if "logo" not in base and "text" not in base:
+                continue
+            # drawn for a dark background: no good on the light Haiku button
+            if any(x in base for x in ("white", "dark", "inverse", "light-text", "sprite", "gdm", "small", "symbolic")):
+                continue
+            wh = size(path)
+            if not wh or wh[1] <= 0 or wh[0] / wh[1] < 2.0:
+                continue
+            # prefer SVG, then the biggest picture
+            found.append((path.endswith(".svg"), wh[0] * wh[1], path))
+    return max(found)[2] if found else ""
+
+osr = os_release()
+print(json.dumps({"icon": osr.get("LOGO") or "start-here-kde",
+                  "name": osr.get("NAME") or "Linux",
+                  "wide": wide_logo(osr)}))

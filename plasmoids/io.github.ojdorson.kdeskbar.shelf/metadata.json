@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.ojdorson.kdeskbar.shelf",
+        "Name": "KDeskbar Shelf",
+        "Description": "A recessed shelf with a CPU and memory meter, the workspaces and the clock",
+        "Icon": "preferences-system-time",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "KDeskbar contributors"
+            }
+        ],
+        "Website": "https://github.com/ojdorson/KDeskbar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

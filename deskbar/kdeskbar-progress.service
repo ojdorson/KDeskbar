@@ -1,0 +1,11 @@
+[Unit]
+Description=KDeskbar: collect app progress (downloads, copies) for the Tab Rail
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=@KDESKBAR@/kdeskbar-progress.py
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

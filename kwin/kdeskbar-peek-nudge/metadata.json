@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "kdeskbar-peek-nudge",
+        "Name": "KDeskbar Peek Nudge",
+        "Description": "While KDeskbar Peek shows the panels over a full-screen window, slide the window down out of their way",
+        "Authors": [ { "Name": "KDeskbar" } ],
+        "License": "GPL-2.0-or-later",
+        "Category": "Appearance",
+        "Version": "1.0",
+        "EnabledByDefault": false
+    },
+    "KPackageStructure": "KWin/Effect",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

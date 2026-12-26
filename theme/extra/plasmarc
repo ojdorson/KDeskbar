@@ -1,0 +1,10 @@
+[AdaptiveTransparency]
+# KDeskbar: on, so panels can be opaque (solid/: the Deskbar and the capsule)
+# or see-through (translucent/: the Tab Rail), each set per panel by apply-layout.sh
+enabled=true
+
+[ContrastEffect]
+enabled=false
+
+[BlurBehindEffect]
+enabled=false

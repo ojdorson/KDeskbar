@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="showSearch" type="Bool"><default>true</default></entry>
+    <entry name="showRecent" type="Bool"><default>true</default></entry>
+    <!-- in the Tab Rail capsule: a round logo button that overhangs the capsule's bottom edge -->
+    <entry name="roundButton" type="Bool"><default>true</default></entry>
+    <!-- the round button's logo: 0 Haiku yellow, 1 Fedora blue -->
+    <!-- for scripted testing: "menu", "layout" or "" -->
+    <entry name="testHook" type="String"><default></default></entry>
+    <!-- "x,y,stamp" in screen coordinates: open the menu there (from the Dock's leaf button) -->
+    <entry name="openRequest" type="String"><default></default></entry>
+  </group>
+</kcfg>

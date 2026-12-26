@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=InputActions client
+Comment=Trackpad gestures (KDeskbar)
+Exec=/usr/bin/inputactions-client
+X-KDE-autostart-phase=2
+NoDisplay=true

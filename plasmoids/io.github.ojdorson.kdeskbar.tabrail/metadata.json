@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.ojdorson.kdeskbar.tabrail",
+        "Name": "KDeskbar Tab Rail",
+        "Description": "Workspaces, a Quick Launch carousel and one tab per window, stacked per app when the rail fills up; also the Dock",
+        "Icon": "view-list-tree",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "KDeskbar contributors"
+            }
+        ],
+        "Website": "https://github.com/ojdorson/KDeskbar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

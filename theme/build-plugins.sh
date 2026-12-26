@@ -3,8 +3,7 @@
 # from the pinned upstream version, with KDeskbar's patches applied.
 # Re-run after a Qt minor-version upgrade (KWin logs "uses incompatible Qt library").
 #
-# Needs: sudo dnf install cmake gcc-c++ extra-cmake-modules kdecoration-devel \
-#            qt6-qtbase-devel kf6-kcoreaddons-devel git
+# Needs the build tools: scripts/check-requirements.sh --build lists them for your distribution.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 UPSTREAM=https://github.com/geraldgreiling/haiku-plasma-theme.git
@@ -24,9 +23,4 @@ cmake --build "$SRC/build/deco" -j"$(nproc)"
 cmake -S "$SRC/style"      -B "$SRC/build/style" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$SRC/build/style" -j"$(nproc)"
 
-PLUG="$(qtpaths6 --plugin-dir 2>/dev/null || echo /usr/lib64/qt6/plugins)"
-echo
-echo "Built. Install with:"
-echo "  sudo install -Dm755 $SRC/build/deco/org.haiku.decoration.so $PLUG/org.kde.kdecoration3/org.haiku.decoration.so"
-echo "  sudo install -Dm755 $SRC/build/style/libhaikustyle.so $PLUG/styles/libhaikustyle.so"
-echo "then log out and back in."
+echo "Built the window decoration and the application style."

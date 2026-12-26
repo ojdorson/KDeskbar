@@ -4,7 +4,7 @@ os.makedirs(out, exist_ok=True)
 written = []
 
 DEFS = '''<defs>
-<linearGradient id="grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient>
+<linearGradient id="gray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient>
 <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9a00"/></linearGradient>
 <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#d99a1c"/></linearGradient>
 <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2ff"/><stop offset="1" stop-color="#2f5fc0"/></linearGradient>
@@ -21,7 +21,7 @@ def svg(body, shadow=True):
             + DEFS + (SHADOW if shadow else '') + body + '</svg>\n')
 
 def stroke2(d, fill_stroke, w=4, ow=7):
-    """Haiku-style line: dark outline under a coloured stroke."""
+    """Haiku-style line: dark outline under a colored stroke."""
     return (f'<path d="{d}" fill="none" stroke="#333333" stroke-width="{ow}" stroke-linecap="round" stroke-linejoin="round"/>'
             f'<path d="{d}" fill="none" stroke="{fill_stroke}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
 
@@ -41,7 +41,7 @@ def save(name, content, aliases=()):
 # ---------------------------------------------------------------- notifications
 BELL = (f'<path d="M32 8 C21 8 17 17 17 27 V37 L11 45 H53 L47 37 V27 C47 17 43 8 32 8 Z" fill="url(#gold)" {O}/>'
         f'<path d="M22 24 C22 18 25 14 30 13" fill="none" stroke="#fff6cc" stroke-width="2" stroke-linecap="round" opacity="0.9"/>'
-        f'<path d="M26 47 A6 6 0 0 0 38 47" fill="url(#grey)" {O}/>')
+        f'<path d="M26 47 A6 6 0 0 0 38 47" fill="url(#gray)" {O}/>')
 BADGE = f'<circle cx="48" cy="15" r="8" fill="url(#redg)" {O}/><circle cx="46" cy="12.5" r="2.2" fill="#ffffff" opacity="0.7"/>'
 save("notification-inactive", svg(BELL), ["notification-empty", "notification-progress-inactive", "notifications"])
 save("notification-active", svg(BELL + BADGE), ["notification-new", "notification-progress-active"])
@@ -51,7 +51,7 @@ save("notification-disabled", svg(BELL + RED_SLASH), ["notifications-disabled"])
 CLIP = (f'<rect x="13" y="10" width="38" height="46" rx="3" fill="url(#board)" {O}/>'
         f'<rect x="18" y="17" width="28" height="34" fill="#ffffff" stroke="#555555" stroke-width="1.4"/>'
         '<path d="M22 25 H42 M22 31 H42 M22 37 H38 M22 43 H40" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round"/>'
-        f'<rect x="23" y="6" width="18" height="9" rx="2" fill="url(#grey)" {O}/>')
+        f'<rect x="23" y="6" width="18" height="9" rx="2" fill="url(#gray)" {O}/>')
 save("klipper", svg(CLIP))
 
 # ---------------------------------------------------------------- bluetooth
@@ -62,7 +62,7 @@ def bt(fill, extra=""):
 save("network-bluetooth-activated", bt("url(#blue)"),
      ["network-bluetooth", "network-bluetooth-activated-locked", "preferences-system-bluetooth",
       "preferences-system-bluetooth-activated", "preferences-system-bluetooth-battery", "network-wireless-bluetooth"])
-save("network-bluetooth-inactive", bt("url(#grey)"), ["preferences-system-bluetooth-inactive"])
+save("network-bluetooth-inactive", bt("url(#gray)"), ["preferences-system-bluetooth-inactive"])
 
 # ---------------------------------------------------------------- brightness / night light
 def sun(r_core=11, ray=(17, 26), extra=""):
@@ -79,7 +79,7 @@ save("brightness-high", svg(sun()))
 save("brightness-low", svg(sun(9, (15, 20))))
 save("redshift-status-day", svg(sun()))
 save("redshift-status-on", svg(MOON("url(#gold)")))
-save("redshift-status-off", svg(MOON("url(#grey)")))
+save("redshift-status-off", svg(MOON("url(#gray)")))
 
 # ---------------------------------------------------------------- wi-fi
 ARCS = ["M22 40 A14 14 0 0 1 42 40", "M14 32 A25 25 0 0 1 50 32", "M6 24 A36 36 0 0 1 58 24"]
@@ -114,8 +114,8 @@ save("network-limited", wifi(4, WARN))
 # ---------------------------------------------------------------- battery
 BOLT = (f'<path d="M35 14 L22 35 H31 L27 52 L42 29 H33 L37 14 Z" fill="url(#warm)" stroke="#333333" stroke-width="2" stroke-linejoin="round"/>')
 def battery(pct, charging=False, missing=False):
-    body = f'<rect x="6" y="18" width="46" height="28" rx="4" fill="url(#grey)" {O}/>'
-    body += f'<rect x="52" y="25" width="6" height="14" rx="1.5" fill="url(#grey)" {O}/>'
+    body = f'<rect x="6" y="18" width="46" height="28" rx="4" fill="url(#gray)" {O}/>'
+    body += f'<rect x="52" y="25" width="6" height="14" rx="1.5" fill="url(#gray)" {O}/>'
     body += '<rect x="10" y="22" width="38" height="20" rx="2" fill="#5a5a5a"/>'
     if not missing and pct > 0:
         w = max(3, round(38 * pct / 100))

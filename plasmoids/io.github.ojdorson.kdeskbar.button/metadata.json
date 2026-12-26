@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.ojdorson.kdeskbar.button",
+        "Name": "KDeskbar Button",
+        "Description": "The Deskbar's menu button, with the distribution's logo: applications, places, recent items and search",
+        "Icon": "start-here",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "KDeskbar contributors"
+            }
+        ],
+        "Website": "https://github.com/ojdorson/KDeskbar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

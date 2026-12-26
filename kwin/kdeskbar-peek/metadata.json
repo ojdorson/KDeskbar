@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "kdeskbar-peek",
+        "Name": "KDeskbar Peek",
+        "Description": "Over a full-screen window, push the pointer into a top corner to see the Deskbar's panels",
+        "Authors": [ { "Name": "KDeskbar" } ],
+        "License": "GPL-2.0-or-later",
+        "Version": "1.0",
+        "EnabledByDefault": false
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
